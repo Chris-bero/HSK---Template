@@ -1,5 +1,10 @@
 import { ALL_DRILL_TYPES } from '../data/chaptersData';
 import {
+  findTrueFalseItemById,
+  getChapterTrueFalseItems,
+  TrueFalseItem,
+} from '../data/trueFalseData';
+import {
   ChapterData,
   CustomQuizConfig,
   DrillOption,
@@ -10,6 +15,7 @@ import {
   SessionDrillKey,
   VocabItem,
 } from '../types';
+import { buildCloseTranslationDistractors } from './translationDistractors';
 
 const TONE_MAP: Record<string, [string, string, string, string]> = {
   a: ['ā', 'á', 'ǎ', 'à'],
@@ -44,28 +50,28 @@ const SIMILAR_INITIAL_PAIRS: [string, string][] = [
 ];
 
 const FALLBACK_VOCAB_DISTRACTORS: { hanzi: string; pinyin: string; arabic: string }[] = [
-  { hanzi: '学习', pinyin: 'xué xí', arabic: 'يدرس / يتعلم' },
-  { hanzi: '朋友', pinyin: 'péng you', arabic: 'صديق' },
-  { hanzi: '老师', pinyin: 'lǎo shī', arabic: 'معلم' },
-  { hanzi: '明天', pinyin: 'míng tiān', arabic: 'غداً' },
-  { hanzi: '高兴', pinyin: 'gāo xìng', arabic: 'سعيد' },
+  { hanzi: '学习', pinyin: 'xué xí', arabic: 'to study / learn' },
+  { hanzi: '朋友', pinyin: 'péng you', arabic: 'friend' },
+  { hanzi: '老师', pinyin: 'lǎo shī', arabic: 'teacher' },
+  { hanzi: '明天', pinyin: 'míng tiān', arabic: 'tomorrow' },
+  { hanzi: '高兴', pinyin: 'gāo xìng', arabic: 'happy' },
 ];
 
 const FALLBACK_SENTENCE_DISTRACTORS: { hanzi: string; pinyin: string; arabic: string }[] = [
   {
     hanzi: '我是学生，我在学习汉语。',
     pinyin: 'wǒ shì xué shēng, wǒ zài xué xí hàn yǔ.',
-    arabic: 'أنا طالب، وأدرس اللغة الصينية.',
+    arabic: 'I am a student, and I am studying Chinese.',
   },
   {
     hanzi: '今天天气很好，我们去学校。',
     pinyin: 'jīn tiān tiān qì hěn hǎo, wǒ men qù xué xiào.',
-    arabic: 'الطقس جميل اليوم، سنذهب إلى المدرسة.',
+    arabic: 'The weather is nice today; we are going to school.',
   },
   {
     hanzi: '请问，老师在教室吗？',
     pinyin: 'qǐng wèn, lǎo shī zài jiào shì ma?',
-    arabic: 'عفواً، هل المعلم في قاعة الدرس؟',
+    arabic: 'Excuse me, is the teacher in the classroom?',
   },
 ];
 
@@ -201,31 +207,6 @@ function collectVocabPool(chapter: ChapterData, excludeHanzi: string, count: num
   return shuffleArray(combined).slice(0, count);
 }
 
-function collectSentencePool(
-  chapter: ChapterData,
-  excludeHanzi: string,
-  excludeArabic: string,
-  count: number
-) {
-  const fromChapter = chapter.sentences.filter(
-    (s) => s.hanzi !== excludeHanzi && s.arabic !== excludeArabic
-  );
-  const combined: { hanzi: string; pinyin: string; arabic: string }[] = [...fromChapter];
-
-  for (const fb of FALLBACK_SENTENCE_DISTRACTORS) {
-    if (combined.length >= count) break;
-    if (
-      fb.hanzi !== excludeHanzi &&
-      fb.arabic !== excludeArabic &&
-      !combined.some((x) => x.hanzi === fb.hanzi || x.arabic === fb.arabic)
-    ) {
-      combined.push(fb);
-    }
-  }
-
-  return shuffleArray(combined).slice(0, count);
-}
-
 function buildVocabQuestion(
   chapter: ChapterData,
   drillType: DrillType,
@@ -314,7 +295,7 @@ function buildVocabQuestion(
         chapterId: chapter.id,
         sourceItemId: item.id,
         drillType,
-        promptPrimary: 'استمع جيداً ثم اختر الرمز الصيني المطابق',
+        promptPrimary: 'Listen carefully and choose the matching Chinese character',
         audioText: item.hanzi,
         options,
         correctOptionId: 'correct',
@@ -337,7 +318,26 @@ function buildSentenceQuestion(
 ): DrillQuestion | null {
   switch (drillType) {
     case 'sentence-hanzi-to-arabic': {
-      const arDistractors = collectSentencePool(chapter, s.hanzi, s.arabic, 3);
+      const pool = [
+        ...chapter.sentences.map((item) => ({
+          id: item.id,
+          chapterId: chapter.id,
+          hanzi: item.hanzi,
+          arabic: item.arabic,
+        })),
+        ...FALLBACK_SENTENCE_DISTRACTORS.map((fb, i) => ({
+          id: `fb-${i}`,
+          chapterId: -1,
+          hanzi: fb.hanzi,
+          arabic: fb.arabic,
+        })),
+      ];
+      const { distractors, trapHint } = buildCloseTranslationDistractors(
+        { id: s.id, chapterId: chapter.id, hanzi: s.hanzi, arabic: s.arabic },
+        pool,
+        'zh-to-en',
+        3
+      );
       return {
         id: `st-h2a-${chapter.id}-${s.id}-${idx}`,
         chapterId: chapter.id,
@@ -349,17 +349,37 @@ function buildSentenceQuestion(
         audioText: s.hanzi,
         options: shuffleArray([
           { id: 'correct', label: s.arabic },
-          ...arDistractors.map((d, i) => ({ id: `d-${i}`, label: d.arabic })),
+          ...distractors.map((label, i) => ({ id: `d-${i}`, label })),
         ]),
         correctOptionId: 'correct',
         correctDisplay: s.arabic,
         correctPinyinDisplay: s.pinyin,
         meaningDisplay: s.hanzi,
+        explanation: trapHint,
       };
     }
 
     case 'sentence-arabic-to-hanzi': {
-      const zhDistractors = collectSentencePool(chapter, s.hanzi, s.arabic, 3);
+      const pool = [
+        ...chapter.sentences.map((item) => ({
+          id: item.id,
+          chapterId: chapter.id,
+          hanzi: item.hanzi,
+          arabic: item.arabic,
+        })),
+        ...FALLBACK_SENTENCE_DISTRACTORS.map((fb, i) => ({
+          id: `fb-${i}`,
+          chapterId: -1,
+          hanzi: fb.hanzi,
+          arabic: fb.arabic,
+        })),
+      ];
+      const { distractors, trapHint } = buildCloseTranslationDistractors(
+        { id: s.id, chapterId: chapter.id, hanzi: s.hanzi, arabic: s.arabic },
+        pool,
+        'en-to-zh',
+        3
+      );
       return {
         id: `st-a2h-${chapter.id}-${s.id}-${idx}`,
         chapterId: chapter.id,
@@ -369,11 +389,10 @@ function buildSentenceQuestion(
         promptPrimary: s.arabic,
         audioText: s.hanzi,
         options: shuffleArray([
-          { id: 'correct', label: s.hanzi, subLabel: s.pinyin, isHanzi: true },
-          ...zhDistractors.map((d, i) => ({
+          { id: 'correct', label: s.hanzi, isHanzi: true },
+          ...distractors.map((label, i) => ({
             id: `d-${i}`,
-            label: d.hanzi,
-            subLabel: d.pinyin,
+            label,
             isHanzi: true,
           })),
         ]),
@@ -381,6 +400,7 @@ function buildSentenceQuestion(
         correctDisplay: s.hanzi,
         correctPinyinDisplay: s.pinyin,
         meaningDisplay: s.arabic,
+        explanation: trapHint,
       };
     }
 
@@ -423,7 +443,7 @@ function buildSentenceQuestion(
         return EXTRA_PINYIN_LOOKUP[hanzi];
       };
 
-      // استخدام [targetBlank, ...blankDistractors] حصرياً دون سحب كلمات عشوائية من جمل أخرى
+      // Exclusively use [targetBlank, ...blankDistractors] without pulling random words from other sentences
       const explicitDistractors: string[] = [];
       const seen = new Set<string>([s.targetBlank]);
       for (const d of s.blankDistractors ?? []) {
@@ -470,6 +490,34 @@ function buildSentenceQuestion(
     default:
       return null;
   }
+}
+
+function buildTrueFalseQuestion(item: TrueFalseItem, idx: number): DrillQuestion {
+  const correctVerdict = item.isTrue ? 'TRUE' : 'FALSE';
+  return {
+    id: `tf-${item.chapterId}-${item.id}-${idx}`,
+    chapterId: item.chapterId,
+    sourceItemId: item.id,
+    drillType: 'true-false',
+    promptPrimary: item.hanzi,
+    promptPinyin: item.pinyin,
+    audioText: item.isTrue ? item.hanzi : (item.correctedHanzi ?? item.hanzi),
+    options: [
+      { id: 'true', label: 'TRUE' },
+      { id: 'false', label: 'FALSE' },
+    ],
+    correctOptionId: item.isTrue ? 'true' : 'false',
+    isStatementTrue: item.isTrue,
+    correctedHanzi: item.correctedHanzi,
+    correctedPinyin: item.correctedPinyin,
+    explanation: item.explanation,
+    trapCategory: item.trapCategory,
+    correctDisplay: item.isTrue
+      ? `${correctVerdict} — ${item.hanzi}`
+      : `${correctVerdict} — Correct: ${item.correctedHanzi ?? ''}`,
+    correctPinyinDisplay: item.isTrue ? item.pinyin : item.correctedPinyin,
+    meaningDisplay: item.meaning,
+  };
 }
 
 export function generateDrillQuestions(
@@ -519,14 +567,14 @@ export function generateSingleDrillQuestions(
         chapterId: chapter.id,
         sourceItemId: `m2-${chunk.map((c) => c.id).join('_')}`,
         drillType,
-        promptPrimary: 'صل كل رمز صيني بمعناه العربي الصحيح',
+        promptPrimary: 'Match each Chinese word to its correct meaning',
         matchingEntries: chunk.map((v) => ({
           id: v.id,
           hanzi: v.hanzi,
           pinyin: v.pinyin,
           arabic: v.arabic,
         })),
-        correctDisplay: chunk.map((c) => `${c.hanzi} ← ${c.arabic}`).join(' · '),
+        correctDisplay: chunk.map((c) => `${c.hanzi} → ${c.arabic}`).join(' · '),
       }));
     }
 
@@ -543,14 +591,14 @@ export function generateSingleDrillQuestions(
         chapterId: chapter.id,
         sourceItemId: `m3-${chunk.map((c) => c.id).join('_')}`,
         drillType,
-        promptPrimary: 'اربط الرمز الصيني بالنطق الصوتي والمعنى العربي المطابق',
+        promptPrimary: 'Connect each Chinese word with its Pinyin and matching meaning',
         matchingEntries: chunk.map((v) => ({
           id: v.id,
           hanzi: v.hanzi,
           pinyin: v.pinyin,
           arabic: v.arabic,
         })),
-        correctDisplay: chunk.map((c) => `${c.hanzi} (${c.pinyin}) ← ${c.arabic}`).join(' · '),
+        correctDisplay: chunk.map((c) => `${c.hanzi} (${c.pinyin}) → ${c.arabic}`).join(' · '),
       }));
     }
 
@@ -561,6 +609,11 @@ export function generateSingleDrillQuestions(
       return shuffleArray(sentences)
         .map((s, idx) => buildSentenceQuestion(chapter, drillType, s, idx))
         .filter((q): q is DrillQuestion => q !== null);
+
+    case 'true-false': {
+      const items = getChapterTrueFalseItems(chapter.id);
+      return shuffleArray(items).map((item, idx) => buildTrueFalseQuestion(item, idx));
+    }
   }
 }
 
@@ -625,6 +678,14 @@ export function generateMistakeReviewQuestions(
       return;
     }
 
+    if (m.drillType === 'true-false') {
+      const tfItem = findTrueFalseItemById(chapter.id, m.sourceItemId);
+      if (tfItem) {
+        questions.push(buildTrueFalseQuestion(tfItem, idx));
+      }
+      return;
+    }
+
     if (m.drillType === 'match-2-col' || m.drillType === 'match-3-col') {
       const ids = m.sourceItemId.replace(/^m[23]-/, '').split('_');
       const items = chapter.vocab.filter((v) => ids.includes(v.id));
@@ -637,8 +698,8 @@ export function generateMistakeReviewQuestions(
           drillType: m.drillType,
           promptPrimary:
             m.drillType === 'match-2-col'
-              ? 'صل كل رمز صيني بمعناه العربي الصحيح'
-              : 'اربط الرمز الصيني بالنطق الصوتي والمعنى العربي المطابق',
+              ? 'Match each Chinese word to its correct meaning'
+              : 'Connect each Chinese word with its Pinyin and matching meaning',
           matchingEntries: fallbackItems.map((v) => ({
             id: v.id,
             hanzi: v.hanzi,
@@ -647,8 +708,8 @@ export function generateMistakeReviewQuestions(
           })),
           correctDisplay:
             m.drillType === 'match-2-col'
-              ? fallbackItems.map((c) => `${c.hanzi} ← ${c.arabic}`).join(' · ')
-              : fallbackItems.map((c) => `${c.hanzi} (${c.pinyin}) ← ${c.arabic}`).join(' · '),
+              ? fallbackItems.map((c) => `${c.hanzi} → ${c.arabic}`).join(' · ')
+              : fallbackItems.map((c) => `${c.hanzi} (${c.pinyin}) → ${c.arabic}`).join(' · '),
         });
       }
     }
@@ -679,6 +740,8 @@ export function countAvailableQuestionsForConfig(
         total += ch.vocab.length > 0 ? Math.ceil(ch.vocab.length / 5) : 0;
       } else if (dt === 'match-3-col') {
         total += ch.vocab.length > 0 ? Math.ceil(ch.vocab.length / 4) : 0;
+      } else if (dt === 'true-false') {
+        total += getChapterTrueFalseItems(ch.id).length;
       } else {
         total += ch.sentences.length;
       }
