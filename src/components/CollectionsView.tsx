@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 import { CHAPTERS_DATA } from '../data/chaptersData';
 import { GRAMMAR_COLLECTION_DATA } from '../data/grammarCollectionData';
@@ -285,7 +286,7 @@ export function CollectionsView() {
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] tabular-nums">
                   <span>Study Compilations</span>
                   <span aria-hidden="true">·</span>
-                  <span>HSK 3.0 Level 1</span>
+                  <span>{COURSE_CONFIG.levelTitle}</span>
                   <span aria-hidden="true">·</span>
                   <span>
                     {unlockedChapters.length} of {CHAPTERS_DATA.length} chapters unlocked
@@ -1011,7 +1012,9 @@ export function CollectionsView() {
               <div className="hidden print-only vocab-cat-print-sheet">
                 <div className="vocab-cat-print-header">
                   <h2>
-                    HSK 3.0 Level 1 Categorized Vocabulary (15 Thematic Sections) — Instructor Laohu
+                    {COURSE_CONFIG.levelTitle} Categorized Vocabulary (
+                    {nonEmptyCategorizedGroups.length} Thematic Sections) —{' '}
+                    {COURSE_CONFIG.instructorName}
                   </h2>
                   <p>
                     {activeScopeLabelAr} · Total: {filteredEntries.length} words · Active Sections:{' '}
@@ -1075,7 +1078,8 @@ export function CollectionsView() {
                 ))}
 
                 <div className="vocab-cat-print-footer">
-                  HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · Categorized Vocabulary
+                  {COURSE_CONFIG.displayTitle} · Prepared by {COURSE_CONFIG.instructorName} ·
+                  Categorized Vocabulary
                 </div>
               </div>
             )}
@@ -1083,7 +1087,10 @@ export function CollectionsView() {
             {filteredEntries.length > 0 && sheetMode !== 'categorized' && (
               <div className="hidden print-only vocab-a3-print-sheet">
                 <div className="vocab-a3-print-header">
-                  <h2>HSK 3.0 Level 1 Vocabulary Master Sheet — Instructor Laohu</h2>
+                  <h2>
+                    {COURSE_CONFIG.levelTitle} Vocabulary Master Sheet —{' '}
+                    {COURSE_CONFIG.instructorName}
+                  </h2>
                   <p>
                     {sheetMode === 'hanzi-only'
                       ? 'Recall Test Sheet — Hanzi Only (10 Columns)'
@@ -1166,7 +1173,8 @@ export function CollectionsView() {
                 )}
 
                 <div className="vocab-a3-print-footer">
-                  HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · A3 Landscape Master Print Sheet
+                  {COURSE_CONFIG.displayTitle} · Prepared by {COURSE_CONFIG.instructorName} · A3
+                  Landscape Master Print Sheet
                 </div>
               </div>
             )}

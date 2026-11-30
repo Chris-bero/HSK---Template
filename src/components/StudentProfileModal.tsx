@@ -402,7 +402,7 @@ export function StudentProfileModal({
                     {chaptersPracticedCount}
                     <span className="text-base font-bold text-[#57534E] dark:text-[#A8A29E]">
                       {' '}
-                      / 15
+                      / {CHAPTERS_DATA.length}
                     </span>
                   </p>
                   <span className="text-xs font-bold text-[#D97706] dark:text-[#F59E0B] tabular-nums">
@@ -410,7 +410,7 @@ export function StudentProfileModal({
                   </span>
                 </div>
                 <p className="text-[11px] text-[#57534E] dark:text-[#A8A29E] tabular-nums">
-                  {unlockedChaptersCount} of 15 chapters unlocked
+                  {unlockedChaptersCount} of {CHAPTERS_DATA.length} chapters unlocked
                 </p>
               </div>
             </div>
@@ -602,7 +602,7 @@ export function StudentProfileModal({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
-                Chapter-by-Chapter Breakdown (Lessons 1–15)
+                Chapter-by-Chapter Breakdown (Lessons 1–{CHAPTERS_DATA.length})
               </h3>
               <span className="text-xs text-[#57534E] dark:text-[#A8A29E] tabular-nums">
                 Solved · Accuracy % · Time Spent

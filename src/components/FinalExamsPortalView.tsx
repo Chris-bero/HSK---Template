@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 import { CHAPTERS_DATA } from '../data/chaptersData';
 import { ChapterData, FinalExamModelId, FinalExamResult } from '../types';
@@ -161,15 +162,17 @@ export function FinalExamsPortalView({
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-[#B91C1C] dark:text-[#EF4444] uppercase tracking-wider">
                 <FileCheck2 className="w-3.5 h-3.5" />
-                <span>HSK 3.0 Level 1 · Final Assessment Center</span>
+                <span>
+                  {COURSE_CONFIG.levelTitle} · {COURSE_CONFIG.labels.finalAssessmentCenter}
+                </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
-                Final Exams Portal
+                {COURSE_CONFIG.labels.finalExamsPortal}
               </h1>
               <p className="text-sm text-[#57534E] dark:text-[#A8A29E] max-w-2xl leading-relaxed">
                 Take standardized 80-question comprehensive mock exams (Models 1–3) for fair
                 benchmark comparison, or generate a fresh randomized exam across any custom chapter
-                range — from midterms to the full 15-chapter curriculum.
+                range — from midterms to the full {CHAPTERS_DATA.length}-chapter curriculum.
               </p>
             </div>
           </div>

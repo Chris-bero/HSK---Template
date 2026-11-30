@@ -13,6 +13,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { COURSE_CONFIG } from '../../config/appConfig';
 import { useApp } from '../../context/AppContext';
 import { CHAPTERS_DATA } from '../../data/chaptersData';
 import { ChapterData } from '../../types';
@@ -437,7 +438,10 @@ export function DialoguesCollectionTab({
       {filteredSentenceCount > 0 && (
         <div className="hidden print-only vocab-cat-print-sheet">
           <div className="vocab-cat-print-header">
-            <h2>HSK 3.0 Level 1 Dialogues &amp; Sentences Compilation — Instructor Laohu</h2>
+            <h2>
+              {COURSE_CONFIG.levelTitle} Dialogues &amp; Sentences Compilation —{' '}
+              {COURSE_CONFIG.instructorName}
+            </h2>
             <p>
               {activeScopeLabelAr} · Total Sentences: {filteredSentenceCount}
             </p>
@@ -480,7 +484,8 @@ export function DialoguesCollectionTab({
           ))}
 
           <div className="vocab-cat-print-footer">
-            HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · Dialogues &amp; Sentences Bank
+            {COURSE_CONFIG.displayTitle} · Prepared by {COURSE_CONFIG.instructorName} · Dialogues
+            &amp; Sentences Bank
           </div>
         </div>
       )}

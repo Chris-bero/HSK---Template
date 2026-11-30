@@ -11,10 +11,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 import { ALL_DRILL_TYPES, CHAPTERS_DATA, DRILL_METADATA } from '../data/chaptersData';
 import { formatStudyDuration } from '../hooks/useActiveStudyTimer';
-import { GOOGLE_SCRIPT_WEB_APP_URL } from '../services/sheetsSync';
+import { getConfiguredSheetsUrl } from '../services/sheetsSync';
 
 interface AnalyticsViewProps {
   onStartMistakeReview?: () => void;
@@ -86,7 +87,7 @@ export function AnalyticsView({ onStartMistakeReview }: AnalyticsViewProps) {
       tone: 'text-[#1C1917] dark:text-[#F5F2EB]',
     },
     {
-      label: '15-Chapter Progress',
+      label: `${COURSE_CONFIG.totalChapters}-Chapter Progress`,
       value: `${analytics.overallProgressPercent}%`,
       icon: BookOpen,
       tone: 'text-[#15803D] dark:text-[#22C55E]',
@@ -106,7 +107,7 @@ export function AnalyticsView({ onStartMistakeReview }: AnalyticsViewProps) {
     },
   ];
 
-  const isRemoteConfigured = Boolean(GOOGLE_SCRIPT_WEB_APP_URL.trim());
+  const isRemoteConfigured = Boolean(getConfiguredSheetsUrl());
 
   return (
     <motion.section
@@ -125,7 +126,7 @@ export function AnalyticsView({ onStartMistakeReview }: AnalyticsViewProps) {
             <div className="flex items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] mb-1">
               <span>Performance Analytics</span>
               <span aria-hidden="true">·</span>
-              <span>HSK 3.0 Level 1</span>
+              <span>{COURSE_CONFIG.levelTitle}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
               {currentStudent.name}
@@ -255,7 +256,7 @@ export function AnalyticsView({ onStartMistakeReview }: AnalyticsViewProps) {
             Progress &amp; Accuracy by Chapter
           </h2>
           <span className="text-xs text-[#57534E] dark:text-[#A8A29E]">
-            All Chapters (1 to 15)
+            All Chapters (1 to {CHAPTERS_DATA.length})
           </span>
         </div>
 

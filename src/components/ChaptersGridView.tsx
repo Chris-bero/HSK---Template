@@ -10,8 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
-import { CHAPTERS_DATA } from '../data/chaptersData';
+import { ALL_DRILL_TYPES, CHAPTERS_DATA } from '../data/chaptersData';
 import { getChapterTrueFalseItems } from '../data/trueFalseData';
 import { ChapterData } from '../types';
 import { countUnlockedChapters, isChapterUnlocked } from '../utils/accessControl';
@@ -141,10 +142,10 @@ export function ChaptersGridView({ onSelectChapter }: ChaptersGridViewProps) {
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#57534E] dark:text-[#A8A29E] tabular-nums">
               <span className="font-semibold text-[#1C1917] dark:text-[#F5F2EB]">
-                HSK 3.0 Level 1 Curriculum
+                {COURSE_CONFIG.levelTitle} Curriculum
               </span>
               <span aria-hidden="true">·</span>
-              <span>15 Chapters</span>
+              <span>{CHAPTERS_DATA.length} Chapters</span>
               <span aria-hidden="true">·</span>
               <span>{curriculumTotals.vocab} Vocab</span>
               <span aria-hidden="true">·</span>
@@ -165,18 +166,20 @@ export function ChaptersGridView({ onSelectChapter }: ChaptersGridViewProps) {
                 ) : (
                   <>
                     <Lock className="w-3.5 h-3.5" />
-                    <span>{unlockedCount}/15 Unlocked</span>
+                    <span>
+                      {unlockedCount}/{CHAPTERS_DATA.length} Unlocked
+                    </span>
                   </>
                 )}
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917] dark:text-[#F5F2EB]">
-              HSK 3.0 Level 1 Chapters
+              {COURSE_CONFIG.levelTitle} {COURSE_CONFIG.labels.chaptersNav}
             </h1>
             <p className="text-sm text-[#57534E] dark:text-[#A8A29E] max-w-2xl">
-              Master all 15 sequential lessons with 11 interactive drill modes, 40-question chapter
-              exams, and stroke-order labs.
+              Master all {CHAPTERS_DATA.length} sequential lessons with {ALL_DRILL_TYPES.length}{' '}
+              interactive drill modes, 40-question chapter exams, and stroke-order labs.
             </p>
           </div>
 
@@ -197,7 +200,9 @@ export function ChaptersGridView({ onSelectChapter }: ChaptersGridViewProps) {
               />
             </div>
             <div className="flex items-center justify-between text-[11px] text-[#57534E] dark:text-[#A8A29E] tabular-nums">
-              <span>{curriculumTotals.completedChapters}/15 chapters completed</span>
+              <span>
+                {curriculumTotals.completedChapters}/{CHAPTERS_DATA.length} chapters completed
+              </span>
               <span>{curriculumTotals.inProgressChapters} active</span>
             </div>
           </div>
@@ -260,7 +265,7 @@ export function ChaptersGridView({ onSelectChapter }: ChaptersGridViewProps) {
             onClick={() => setActiveFilter('all')}
             className="inline-flex items-center justify-center px-4 py-2 min-h-[38px] rounded-lg border border-[#B91C1C] dark:border-[#EF4444] text-xs font-bold text-[#B91C1C] dark:text-[#EF4444] hover:bg-[#B91C1C] hover:text-white dark:hover:bg-[#EF4444] dark:hover:text-white transition-colors"
           >
-            Show All 15 Chapters
+            Show All {CHAPTERS_DATA.length} Chapters
           </button>
         </div>
       ) : (
@@ -379,7 +384,9 @@ export function ChaptersGridView({ onSelectChapter }: ChaptersGridViewProps) {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-                          <span>{completedDrillsCount}/11 drills</span>
+                          <span>
+                            {completedDrillsCount}/{ALL_DRILL_TYPES.length} drills
+                          </span>
                           {bestExam && (
                             <>
                               <span aria-hidden="true">·</span>

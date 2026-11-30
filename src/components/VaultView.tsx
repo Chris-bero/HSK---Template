@@ -17,6 +17,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 import { CHAPTERS_DATA } from '../data/chaptersData';
 import { AppView, StudyBookmarkItemType } from '../types';
@@ -799,7 +800,7 @@ export function VaultView({ onNavigate }: VaultViewProps) {
       {/* Dedicated Black & White A4 Portrait Exam-Night Print Layout */}
       <div className="hidden print-only vault-print-sheet">
         <div className="vault-print-header">
-          <h2>Exam-Night Study Sheet — Saved Items &amp; Notes (HSK 3.0 Level 1)</h2>
+          <h2>Exam-Night Study Sheet — Saved Items &amp; Notes ({COURSE_CONFIG.levelTitle})</h2>
           <p>
             Student: {currentStudent?.name ?? ''} · Total Items: {resolvedItems.length} (
             {printVocabItems.length} vocab · {printSentenceItems.length} sentences)

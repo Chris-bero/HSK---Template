@@ -1,3 +1,5 @@
+import { COURSE_CONFIG } from '../config/appConfig';
+
 export type VocabSheetMode = 'hanzi-only' | 'full-review' | 'categorized';
 
 export interface NumberedVocabEntry {
@@ -129,10 +131,10 @@ export function downloadVocabularyWordDoc({
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
       xmlns="http://www.w3.org/TR/REC-html40"
-      lang="en" dir="ltr">
+      lang="${escapeHtml(COURSE_CONFIG.language)}" dir="${COURSE_CONFIG.direction}">
 <head>
   <meta charset="utf-8" />
-  <title>HSK 3.0 Level 1 Vocabulary Master Sheet — Instructor Laohu (A3 Landscape)</title>
+  <title>${escapeHtml(COURSE_CONFIG.levelTitle)} Vocabulary Master Sheet — ${escapeHtml(COURSE_CONFIG.instructorName)} (A3 Landscape)</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -304,7 +306,7 @@ export function downloadVocabularyWordDoc({
 <body>
   <div class="Section1">
     <div class="doc-header">
-      <p class="doc-title">HSK 3.0 Level 1 Vocabulary Master Sheet — Instructor Laohu</p>
+      <p class="doc-title">${escapeHtml(COURSE_CONFIG.levelTitle)} Vocabulary Master Sheet — ${escapeHtml(COURSE_CONFIG.instructorName)}</p>
       <p class="doc-subtitle">${escapeHtml(modeTitleEn)} &nbsp;|&nbsp; Scope: ${escapeHtml(scopeLabelAr)} &nbsp;|&nbsp; Total Words: ${entries.length} &nbsp;|&nbsp; Print Size: A3 Landscape (420mm × 297mm)</p>
     </div>
 
@@ -316,7 +318,7 @@ export function downloadVocabularyWordDoc({
     </table>
 
     <div class="doc-footer">
-      HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · A3 Landscape Master Print Sheet
+      ${escapeHtml(COURSE_CONFIG.displayTitle)} · Prepared by ${escapeHtml(COURSE_CONFIG.instructorName)} · A3 Landscape Master Print Sheet
     </div>
   </div>
 </body>
@@ -329,7 +331,7 @@ export function downloadVocabularyWordDoc({
   const link = document.createElement('a');
   const modeSlug = isHanziOnly ? 'HanziOnly_10Col' : 'FullReview_6Col';
   link.href = url;
-  link.download = `HSK3_Laohu_Vocab_A3_${modeSlug}_${fileScopeTag}.doc`;
+  link.download = `${COURSE_CONFIG.exportFilePrefix}_Vocab_A3_${modeSlug}_${fileScopeTag}.doc`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -402,10 +404,10 @@ export function downloadCategorizedVocabularyWordDoc({
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
       xmlns="http://www.w3.org/TR/REC-html40"
-      lang="en" dir="ltr">
+      lang="${escapeHtml(COURSE_CONFIG.language)}" dir="${COURSE_CONFIG.direction}">
 <head>
   <meta charset="utf-8" />
-  <title>HSK 3.0 Level 1 Categorized Vocabulary (15 Thematic Sections) — Instructor Laohu</title>
+  <title>${escapeHtml(COURSE_CONFIG.levelTitle)} Categorized Vocabulary (${nonEmptyGroups.length} Thematic Sections) — ${escapeHtml(COURSE_CONFIG.instructorName)}</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -580,7 +582,7 @@ export function downloadCategorizedVocabularyWordDoc({
 <body>
   <div class="SectionCat">
     <div class="doc-header">
-      <p class="doc-title">HSK 3.0 Level 1 Categorized Vocabulary (15 Thematic Sections) — Instructor Laohu</p>
+      <p class="doc-title">${escapeHtml(COURSE_CONFIG.levelTitle)} Categorized Vocabulary (${nonEmptyGroups.length} Thematic Sections) — ${escapeHtml(COURSE_CONFIG.instructorName)}</p>
       <p class="doc-subtitle">Scope: ${escapeHtml(scopeLabelAr)} &nbsp;|&nbsp; Total Words: ${totalCount} &nbsp;|&nbsp; Active Sections: ${nonEmptyGroups.length}</p>
     </div>
 
@@ -596,7 +598,7 @@ export function downloadCategorizedVocabularyWordDoc({
     ${sectionsHtml}
 
     <div class="doc-footer">
-      HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · Categorized Vocabulary Compilation
+      ${escapeHtml(COURSE_CONFIG.displayTitle)} · Prepared by ${escapeHtml(COURSE_CONFIG.instructorName)} · Categorized Vocabulary Compilation
     </div>
   </div>
 </body>
@@ -608,7 +610,7 @@ export function downloadCategorizedVocabularyWordDoc({
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `HSK3_Laohu_Vocab_Categorized_15Sections_${fileScopeTag}.doc`;
+  link.download = `${COURSE_CONFIG.exportFilePrefix}_Vocab_Categorized_${nonEmptyGroups.length}Sections_${fileScopeTag}.doc`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

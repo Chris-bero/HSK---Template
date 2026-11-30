@@ -13,6 +13,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { COURSE_CONFIG } from '../../config/appConfig';
 import { useApp } from '../../context/AppContext';
 import { CHAPTERS_DATA } from '../../data/chaptersData';
 import { GRAMMAR_COLLECTION_DATA } from '../../data/grammarCollectionData';
@@ -156,12 +157,12 @@ export function GrammarCollectionTab({ onSelectLockedChapter }: GrammarCollectio
             <div className="flex items-center gap-2">
               <BookOpenText className="w-5 h-5 text-[#B91C1C] dark:text-[#EF4444]" />
               <h2 className="text-lg sm:text-xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
-                Comprehensive Grammar Guide (Chapters 1–15)
+                Comprehensive Grammar Guide (Chapters 1–{CHAPTERS_DATA.length})
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A8A29E]">
-              Clear explanations for every HSK 3.0 Level 1 grammar structure, syntax formulas,
-              common exam traps, and curriculum examples with Ruby Pinyin and audio.
+              Clear explanations for every {COURSE_CONFIG.levelTitle} grammar structure, syntax
+              formulas, common exam traps, and curriculum examples with Ruby Pinyin and audio.
             </p>
           </div>
 
@@ -435,7 +436,10 @@ export function GrammarCollectionTab({ onSelectLockedChapter }: GrammarCollectio
       {filteredCards.length > 0 && (
         <div className="hidden print-only vocab-cat-print-sheet">
           <div className="vocab-cat-print-header">
-            <h2>HSK 3.0 Level 1 Comprehensive Grammar Guide — Instructor Laohu</h2>
+            <h2>
+              {COURSE_CONFIG.levelTitle} Comprehensive Grammar Guide —{' '}
+              {COURSE_CONFIG.instructorName}
+            </h2>
             <p>
               {activeScopeLabelAr} · Total Rules: {filteredCards.length}
             </p>
@@ -490,7 +494,8 @@ export function GrammarCollectionTab({ onSelectLockedChapter }: GrammarCollectio
           ))}
 
           <div className="vocab-cat-print-footer">
-            HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · Comprehensive Grammar Guide
+            {COURSE_CONFIG.displayTitle} · Prepared by {COURSE_CONFIG.instructorName} ·
+            Comprehensive Grammar Guide
           </div>
         </div>
       )}

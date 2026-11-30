@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnalyticsView } from './components/AnalyticsView';
 import { ChapterExamView } from './components/ChapterExamView';
 import { ChapterHubView } from './components/ChapterHubView';
@@ -14,7 +14,9 @@ import { Navbar } from './components/Navbar';
 import { SkillLabTab, SkillsLabsView } from './components/SkillsLabsView';
 import { TeacherBroadcastBanner } from './components/TeacherBroadcastBanner';
 import { VaultView } from './components/VaultView';
+import { COURSE_CONFIG } from './config/appConfig';
 import { AppProvider, useApp } from './context/AppContext';
+import { ALL_DRILL_TYPES } from './data/chaptersData';
 import {
   AppView,
   ChapterData,
@@ -41,6 +43,12 @@ function MainShell() {
     modelId: FinalExamModelId;
     chapterIds: number[];
   } | null>(null);
+
+  useEffect(() => {
+    document.title = COURSE_CONFIG.displayTitle;
+    document.documentElement.lang = COURSE_CONFIG.language;
+    document.documentElement.dir = COURSE_CONFIG.direction;
+  }, []);
 
   if (!currentStudent) {
     return <LoginGate />;
@@ -118,7 +126,7 @@ function MainShell() {
         onSelectChapter={handleSelectChapter}
         onStartMistakeReview={handleStartMistakeReview}
       />
-      <TeacherBroadcastBanner />
+      {COURSE_CONFIG.features.enableTeacherBroadcast && <TeacherBroadcastBanner />}
 
       <main className="flex-1">
         {view === 'home' && (
@@ -149,20 +157,22 @@ function MainShell() {
           />
         )}
 
-        {view === 'final-exams' && (
+        {view === 'final-exams' && COURSE_CONFIG.features.enableFinalExams && (
           <FinalExamsPortalView
             onStartFinalExam={handleStartFinalExam}
             onBack={() => handleNavigate('home')}
           />
         )}
 
-        {view === 'final-exam-runner' && activeFinalExam && (
-          <FinalExamRunnerView
-            modelId={activeFinalExam.modelId}
-            chapterIds={activeFinalExam.chapterIds}
-            onExit={() => handleNavigate('final-exams')}
-          />
-        )}
+        {view === 'final-exam-runner' &&
+          COURSE_CONFIG.features.enableFinalExams &&
+          activeFinalExam && (
+            <FinalExamRunnerView
+              modelId={activeFinalExam.modelId}
+              chapterIds={activeFinalExam.chapterIds}
+              onExit={() => handleNavigate('final-exams')}
+            />
+          )}
 
         {view === 'custom-builder' && (
           <CustomQuizBuilderView
@@ -171,9 +181,9 @@ function MainShell() {
           />
         )}
 
-        {view === 'collections' && <CollectionsView />}
+        {view === 'collections' && COURSE_CONFIG.features.enableStudyPacks && <CollectionsView />}
 
-        {view === 'labs' && (
+        {view === 'labs' && COURSE_CONFIG.features.enableSkillsLabs && (
           <SkillsLabsView
             initialTab={labConfig.tab}
             initialChapterId={labConfig.chapterId}
@@ -181,7 +191,9 @@ function MainShell() {
           />
         )}
 
-        {view === 'vault' && <VaultView onNavigate={handleNavigate} />}
+        {view === 'vault' && COURSE_CONFIG.features.enableVault && (
+          <VaultView onNavigate={handleNavigate} />
+        )}
 
         {view === 'drill' && sessionSource && (
           <DrillSessionRunner
@@ -190,15 +202,18 @@ function MainShell() {
           />
         )}
 
-        {view === 'analytics' && (
+        {view === 'analytics' && COURSE_CONFIG.features.enableAnalytics && (
           <AnalyticsView onStartMistakeReview={handleStartMistakeReview} />
         )}
       </main>
 
       <footer className="border-t border-[#1C1917]/10 dark:border-[#F5F2EB]/10 py-6 mt-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#57534E] dark:text-[#A8A29E]">
-          <span>HSK 3.0 Level 1 Practice Portal</span>
-          <span>Interactive Training Platform · 15 Chapters · 11 Drill Modes</span>
+          <span>{COURSE_CONFIG.displayTitle}</span>
+          <span>
+            Interactive Training Platform · {COURSE_CONFIG.totalChapters} Chapters ·{' '}
+            {ALL_DRILL_TYPES.length} Drill Modes
+          </span>
         </div>
       </footer>
     </div>

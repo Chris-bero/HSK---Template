@@ -2,16 +2,16 @@
 ================================================================================
 Google Apps Script Web App Setup (see root Code.gs for full backend script)
 ================================================================================
-1. Create a new Google Sheet for the English HSK 3.0 Level 1 course.
+1. Create a new Google Sheet for your HSK level deployment.
 2. Open Extensions > Apps Script, paste the contents of Code.gs, and save.
 3. Click Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
-4. Copy the Web App URL into `src/config/appConfig.ts` (`DEFAULT_SHEETS_WEB_APP_URL`)
-   or set `VITE_SHEETS_WEB_APP_URL` in your environment variables, and mirror it
-   inside `public/teacher-dashboard.html`.
+4. Set `VITE_GOOGLE_SCRIPT_WEB_APP_URL` (or `VITE_SHEETS_WEB_APP_URL`) in `.env` /
+   Vercel Environment Variables, OR paste the URL into `COURSE_CONFIG.sheetsWebAppUrl`
+   in `src/config/appConfig.ts` and configure it in `public/teacher-dashboard.html`.
 ================================================================================
 */
 
-import { GOOGLE_SCRIPT_WEB_APP_URL, STORAGE_KEYS } from '../config/appConfig';
+import { COURSE_CONFIG, GOOGLE_SCRIPT_WEB_APP_URL, STORAGE_KEYS } from '../config/appConfig';
 import { ALLOWED_STUDENTS, authenticateStudent } from '../data/students';
 import {
   AnalyticsExamLogEntry,
@@ -43,7 +43,7 @@ export const TEACHER_URL_STORAGE_KEY = STORAGE_KEYS.TEACHER_SHEETS_URL;
 const LOCAL_REGISTERED_STUDENTS_KEY = STORAGE_KEYS.REGISTERED_STUDENTS;
 const ANALYTICS_RETRY_QUEUE_KEY = STORAGE_KEYS.ANALYTICS_RETRY_QUEUE;
 const MAX_RETRY_QUEUE_ITEMS = 150;
-const TOTAL_CHAPTERS = 15;
+const TOTAL_CHAPTERS = COURSE_CONFIG.totalChapters;
 
 // Automatically sync the configured Web App URL into localStorage for alignment with the Teacher Dashboard
 if (typeof window !== 'undefined' && GOOGLE_SCRIPT_WEB_APP_URL.trim()) {

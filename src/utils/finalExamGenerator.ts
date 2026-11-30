@@ -1,3 +1,4 @@
+import { COURSE_CONFIG } from '../config/appConfig';
 import { CHAPTERS_DATA } from '../data/chaptersData';
 import {
   READING_COMPREHENSION_DATA,
@@ -130,7 +131,7 @@ export const FINAL_EXAM_MODELS: FinalExamModelMeta[] = [
     description:
       'Fixed-seed comprehensive mock exam. Every student selecting the same chapters receives the exact same 80 questions and choices for fair score comparison.',
     isDeterministic: true,
-    seedSalt: 'HSK1-FINAL-MODEL-1-ALPHA-2026',
+    seedSalt: `${COURSE_CONFIG.examSeedPrefix}-FINAL-MODEL-1-ALPHA-2026`,
     partitionSlot: 0,
   },
   {
@@ -142,7 +143,7 @@ export const FINAL_EXAM_MODELS: FinalExamModelMeta[] = [
     description:
       'Second fixed-seed comprehensive 80-question paper with a distinct question set drawn from your chosen chapters — ideal for a second timed benchmark.',
     isDeterministic: true,
-    seedSalt: 'HSK1-FINAL-MODEL-2-BETA-2026',
+    seedSalt: `${COURSE_CONFIG.examSeedPrefix}-FINAL-MODEL-2-BETA-2026`,
     partitionSlot: 1,
   },
   {
@@ -154,7 +155,7 @@ export const FINAL_EXAM_MODELS: FinalExamModelMeta[] = [
     description:
       'Third fixed-seed standardized 80-question paper covering a separate slice of vocabulary, dialogues, translations, and grammar traps.',
     isDeterministic: true,
-    seedSalt: 'HSK1-FINAL-MODEL-3-GAMMA-2026',
+    seedSalt: `${COURSE_CONFIG.examSeedPrefix}-FINAL-MODEL-3-GAMMA-2026`,
     partitionSlot: 2,
   },
   {
@@ -166,7 +167,7 @@ export const FINAL_EXAM_MODELS: FinalExamModelMeta[] = [
     description:
       'Generates a brand-new randomized 80-question comprehensive exam across your selected chapters every time you start or retake.',
     isDeterministic: false,
-    seedSalt: 'HSK1-FINAL-RANDOM',
+    seedSalt: `${COURSE_CONFIG.examSeedPrefix}-FINAL-RANDOM`,
     partitionSlot: null,
   },
 ];
@@ -203,7 +204,9 @@ export function formatChapterScopeLabel(chapterIds: number[]): string {
     .sort((a, b) => a - b);
 
   if (sorted.length === 0) return 'No Chapters Selected';
-  if (sorted.length === CHAPTERS_DATA.length) return 'All 15 Chapters (Ch. 1–15)';
+  if (sorted.length === CHAPTERS_DATA.length) {
+    return `All ${CHAPTERS_DATA.length} Chapters (Ch. 1–${CHAPTERS_DATA.length})`;
+  }
   if (sorted.length === 1) return `Chapter ${sorted[0]}`;
 
   // Group contiguous ranges cleanly: e.g. [1,2,3,4,5] -> "Chapters 1–5"
@@ -688,7 +691,7 @@ export function generateFinalExam(
 
   const meta = getFinalExamModelMeta(modelId);
   const scopeKey = effectiveChapterIds.join(',');
-  const scopeSeed = hashString(`HSK1-SCOPE-${scopeKey}`);
+  const scopeSeed = hashString(`${COURSE_CONFIG.examSeedPrefix}-SCOPE-${scopeKey}`);
 
   const finalSeed = meta.isDeterministic
     ? hashString(`${meta.seedSalt}::${scopeKey}`)

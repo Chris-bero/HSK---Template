@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Lightbulb, PenTool, Sparkles, Volume2 } from 'lucide-react';
+import { COURSE_CONFIG } from '../../config/appConfig';
 import { useApp } from '../../context/AppContext';
 import { CHAPTERS_DATA } from '../../data/chaptersData';
 import { HSK_RADICALS_DATA, RadicalItem } from '../../data/radicalsData';
@@ -92,7 +93,7 @@ export function RadicalsExplorerLab({ onPracticeWord }: RadicalsExplorerLabProps
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F5F2EB]">
-              Top 20 Chinese Radicals in HSK 3.0 Level 1
+              Top 20 Chinese Radicals in {COURSE_CONFIG.levelTitle}
             </h2>
             <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-0.5">
               Select any radical to explore its meaning, visual memory cue, and every matching word
@@ -100,7 +101,7 @@ export function RadicalsExplorerLab({ onPracticeWord }: RadicalsExplorerLabProps
             </p>
           </div>
           <span className="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E] tabular-nums">
-            Unlocked chapters: {unlockedChapters.length} of 15
+            Unlocked chapters: {unlockedChapters.length} of {CHAPTERS_DATA.length}
           </span>
         </div>
 

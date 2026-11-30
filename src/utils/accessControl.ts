@@ -1,7 +1,7 @@
-import { STORAGE_KEYS } from '../config/appConfig';
+import { COURSE_CONFIG, STORAGE_KEYS } from '../config/appConfig';
 import { UnlockedAccess } from '../types';
 
-export const TOTAL_COURSE_CHAPTERS = 15;
+export const TOTAL_COURSE_CHAPTERS = COURSE_CONFIG.totalChapters;
 
 export const ALL_CHAPTER_IDS: number[] = Array.from(
   { length: TOTAL_COURSE_CHAPTERS },
@@ -9,7 +9,7 @@ export const ALL_CHAPTER_IDS: number[] = Array.from(
 );
 
 export const DEFAULT_FREE_TRIAL_ACCESS: UnlockedAccess = {
-  chapters: [1],
+  chapters: [...COURSE_CONFIG.freeTrialChapters],
   intlMocks: [],
   arabicMocks: [],
   patterns: [],
@@ -17,7 +17,7 @@ export const DEFAULT_FREE_TRIAL_ACCESS: UnlockedAccess = {
 
 export function createDefaultFreeTrialAccess(): UnlockedAccess {
   return {
-    chapters: [1],
+    chapters: [...COURSE_CONFIG.freeTrialChapters],
     intlMocks: [],
     arabicMocks: [],
     patterns: [],
@@ -72,7 +72,7 @@ export function parseUnlockedAccess(raw: unknown): UnlockedAccess {
     chapters?: unknown;
   };
 
-  let chapters: number[] = [1];
+  let chapters: number[] = [...COURSE_CONFIG.freeTrialChapters];
   if (typeof record.chapters === 'string' && record.chapters.trim().toUpperCase() === 'ALL') {
     chapters = [...ALL_CHAPTER_IDS];
   } else if (Array.isArray(record.chapters)) {
@@ -97,7 +97,7 @@ export function countUnlockedChapters(access: UnlockedAccess | undefined | null)
 
 const CLIENT_DEVICE_ID_KEY = STORAGE_KEYS.CLIENT_DEVICE_ID;
 
-export const MAX_BOUND_DEVICES = 2;
+export const MAX_BOUND_DEVICES = COURSE_CONFIG.maxBoundDevices;
 
 /**
  * Parses a stored `boundDeviceId` value (empty, single ID string, comma-separated string,

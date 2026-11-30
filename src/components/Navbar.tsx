@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 import { AppView, ChapterData } from '../types';
 import { StudentProfileModal } from './StudentProfileModal';
@@ -23,13 +24,23 @@ export function Navbar({
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   const navItems: { view: AppView; label: string; count?: number }[] = [
-    { view: 'home', label: 'Home' },
-    { view: 'chapters', label: 'Chapters' },
-    { view: 'final-exams', label: 'Final Exams' },
-    { view: 'collections', label: 'Study Packs' },
-    { view: 'labs', label: 'Labs' },
-    { view: 'vault', label: 'Saved', count: vaultCount },
-    { view: 'analytics', label: 'Analytics' },
+    { view: 'home', label: COURSE_CONFIG.labels.homeNav },
+    { view: 'chapters', label: COURSE_CONFIG.labels.chaptersNav },
+    ...(COURSE_CONFIG.features.enableFinalExams
+      ? [{ view: 'final-exams' as AppView, label: COURSE_CONFIG.labels.finalExamsNav }]
+      : []),
+    ...(COURSE_CONFIG.features.enableStudyPacks
+      ? [{ view: 'collections' as AppView, label: COURSE_CONFIG.labels.studyPacksNav }]
+      : []),
+    ...(COURSE_CONFIG.features.enableSkillsLabs
+      ? [{ view: 'labs' as AppView, label: COURSE_CONFIG.labels.labsNav }]
+      : []),
+    ...(COURSE_CONFIG.features.enableVault
+      ? [{ view: 'vault' as AppView, label: COURSE_CONFIG.labels.vaultNav, count: vaultCount }]
+      : []),
+    ...(COURSE_CONFIG.features.enableAnalytics
+      ? [{ view: 'analytics' as AppView, label: COURSE_CONFIG.labels.analyticsNav }]
+      : []),
   ];
 
   const isNavActive = (view: AppView) => {
@@ -70,7 +81,7 @@ export function Navbar({
               汉
             </span>
             <span className="text-sm sm:text-base font-bold tracking-tight text-[#1C1917] dark:text-[#F5F2EB] truncate">
-              HSK 3.0 · Level 1
+              {COURSE_CONFIG.shortTitle}
             </span>
           </button>
 

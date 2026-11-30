@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle, KeyRound, Loader2, Moon, Sun, User } from 'lucide-react';
 import { motion } from 'motion/react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 import { getConfiguredSheetsUrl, verifyStudentFromSheet } from '../services/sheetsSync';
 
@@ -77,7 +78,7 @@ export function LoginGate() {
             汉
           </span>
           <span className="text-base sm:text-lg font-bold">
-            HSK 3.0 Level 1 Practice Portal
+            {COURSE_CONFIG.displayTitle}
           </span>
         </div>
 
@@ -113,11 +114,11 @@ export function LoginGate() {
           <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between bg-white dark:bg-[#1E1C1A]">
             <div>
               <div className="flex items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] mb-3">
-                <span>Foundational Curriculum</span>
+                <span>{COURSE_CONFIG.curriculumBadge}</span>
                 <span aria-hidden="true">·</span>
-                <span>HSK 3.0</span>
+                <span>{COURSE_CONFIG.standardLabel}</span>
                 <span aria-hidden="true">·</span>
-                <span>15 Chapters</span>
+                <span>{COURSE_CONFIG.totalChapters} Chapters</span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB] leading-snug mb-2">
@@ -231,8 +232,7 @@ export function LoginGate() {
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121110]/85 via-[#121110]/45 to-transparent p-6 text-[#F5F2EB]">
               <p className="font-hanzi text-xl tracking-wide mb-1">千里之行，始于足下</p>
               <p className="text-xs text-[#F5F2EB]/85 leading-relaxed">
-                A journey of a thousand miles begins with a single step — structured daily practice
-                for HSK Level 1 mastery.
+                {COURSE_CONFIG.loginTagline}
               </p>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Mic, PenTool, Scale, Sparkles, Zap } from 'lucide-react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { ChapterData } from '../types';
 import { initChineseVoices, stopChineseSpeech } from '../utils/speech';
 import { LockedAccessModal } from './LockedAccessModal';
@@ -120,7 +121,7 @@ export function SkillsLabsView({
               >
                 练
               </span>
-              <span>Interactive Chinese Skills Labs · HSK 3.0</span>
+              <span>Interactive Chinese Skills Labs · {COURSE_CONFIG.standardLabel}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917] dark:text-[#F5F2EB]">
               Interactive Labs (Hanzi · Radicals · Speaking · Speed · Similarity)

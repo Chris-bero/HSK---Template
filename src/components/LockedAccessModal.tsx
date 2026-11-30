@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Lock, RefreshCw, X } from 'lucide-react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
 
 interface LockedAccessModalProps {
@@ -90,18 +91,26 @@ export function LockedAccessModal({
 
         <p className="text-sm text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
           This chapter is not enabled on your current trial plan. Contact your instructor with your
-          registered student name to unlock all 15 curriculum chapters, chapter exams, and study
-          labs.
+          registered student name to unlock all {COURSE_CONFIG.totalChapters} curriculum chapters,
+          chapter exams, and study labs.
         </p>
 
-        {/* Student account card */}
-        <div className="rounded-xl border border-[#1C1917]/12 dark:border-[#F5F2EB]/12 bg-[#F9F6F0] dark:bg-[#121110] p-4">
+        {/* Student account card (access code remains hidden unless explicitly opted in) */}
+        <div className="rounded-xl border border-[#1C1917]/12 dark:border-[#F5F2EB]/12 bg-[#F9F6F0] dark:bg-[#121110] p-4 space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="text-[#57534E] dark:text-[#A8A29E]">Student Name</span>
             <strong className="text-sm text-[#1C1917] dark:text-[#F5F2EB]">
               {currentStudent.name}
             </strong>
           </div>
+          {COURSE_CONFIG.features.showAccessCodeInUi && (
+            <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#1C1917]/10 dark:border-[#F5F2EB]/10">
+              <span className="text-[#57534E] dark:text-[#A8A29E]">Access Code</span>
+              <strong className="text-xs font-mono text-[#1C1917] dark:text-[#F5F2EB]">
+                {currentStudent.code}
+              </strong>
+            </div>
+          )}
         </div>
 
         {refreshMsg && (

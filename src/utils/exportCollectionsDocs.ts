@@ -1,3 +1,4 @@
+import { COURSE_CONFIG } from '../config/appConfig';
 import { GrammarPointCard } from '../data/grammarCollectionData';
 import { ChapterData } from '../types';
 
@@ -83,10 +84,10 @@ export function downloadGrammarWordDoc({
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
       xmlns="http://www.w3.org/TR/REC-html40"
-      lang="en" dir="ltr">
+      lang="${escapeHtml(COURSE_CONFIG.language)}" dir="${COURSE_CONFIG.direction}">
 <head>
   <meta charset="utf-8" />
-  <title>HSK 3.0 Level 1 Comprehensive Grammar Guide — Instructor Laohu</title>
+  <title>${escapeHtml(COURSE_CONFIG.levelTitle)} Comprehensive Grammar Guide — ${escapeHtml(COURSE_CONFIG.instructorName)}</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -238,14 +239,14 @@ export function downloadGrammarWordDoc({
 <body>
   <div class="SectionGrammar">
     <div class="doc-header">
-      <p class="doc-title">HSK 3.0 Level 1 Comprehensive Grammar Guide — Instructor Laohu</p>
+      <p class="doc-title">${escapeHtml(COURSE_CONFIG.levelTitle)} Comprehensive Grammar Guide — ${escapeHtml(COURSE_CONFIG.instructorName)}</p>
       <p class="doc-subtitle">Scope: ${escapeHtml(scopeLabelAr)} &nbsp;|&nbsp; Total Grammar Rules: ${cards.length}</p>
     </div>
 
     ${cardsHtml}
 
     <div class="doc-footer">
-      HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · Comprehensive Grammar Guide
+      ${escapeHtml(COURSE_CONFIG.displayTitle)} · Prepared by ${escapeHtml(COURSE_CONFIG.instructorName)} · Comprehensive Grammar Guide
     </div>
   </div>
 </body>
@@ -257,7 +258,7 @@ export function downloadGrammarWordDoc({
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `HSK3_Laohu_Grammar_${fileScopeTag}.doc`;
+  link.download = `${COURSE_CONFIG.exportFilePrefix}_Grammar_${fileScopeTag}.doc`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -316,10 +317,10 @@ export function downloadDialoguesWordDoc({
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
       xmlns="http://www.w3.org/TR/REC-html40"
-      lang="en" dir="ltr">
+      lang="${escapeHtml(COURSE_CONFIG.language)}" dir="${COURSE_CONFIG.direction}">
 <head>
   <meta charset="utf-8" />
-  <title>HSK 3.0 Level 1 Dialogues &amp; Sentences Bank — Instructor Laohu</title>
+  <title>${escapeHtml(COURSE_CONFIG.levelTitle)} Dialogues &amp; Sentences Bank — ${escapeHtml(COURSE_CONFIG.instructorName)}</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -441,14 +442,14 @@ export function downloadDialoguesWordDoc({
 <body>
   <div class="SectionDialogues">
     <div class="doc-header">
-      <p class="doc-title">HSK 3.0 Level 1 Dialogues &amp; Sentences Bank — Instructor Laohu</p>
+      <p class="doc-title">${escapeHtml(COURSE_CONFIG.levelTitle)} Dialogues &amp; Sentences Bank — ${escapeHtml(COURSE_CONFIG.instructorName)}</p>
       <p class="doc-subtitle">Scope: ${escapeHtml(scopeLabelAr)} &nbsp;|&nbsp; Total Sentences: ${totalSentences}</p>
     </div>
 
     ${sectionsHtml}
 
     <div class="doc-footer">
-      HSK 3.0 Level 1 Practice Portal · Prepared by Instructor Laohu · Dialogues &amp; Sentences Bank
+      ${escapeHtml(COURSE_CONFIG.displayTitle)} · Prepared by ${escapeHtml(COURSE_CONFIG.instructorName)} · Dialogues &amp; Sentences Bank
     </div>
   </div>
 </body>
@@ -460,7 +461,7 @@ export function downloadDialoguesWordDoc({
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `HSK3_Laohu_Dialogues_${fileScopeTag}.doc`;
+  link.download = `${COURSE_CONFIG.exportFilePrefix}_Dialogues_${fileScopeTag}.doc`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

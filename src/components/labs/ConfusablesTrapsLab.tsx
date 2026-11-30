@@ -13,6 +13,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
+import { COURSE_CONFIG } from '../../config/appConfig';
 import { useApp } from '../../context/AppContext';
 import {
   CONFUSABLE_GROUPS_DATA,
@@ -183,7 +184,7 @@ export function ConfusablesTrapsLab() {
               </p>
               <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A8A29E] max-w-md mx-auto">
                 {correctCount >= 13
-                  ? 'Outstanding! You have mastered avoiding common HSK 3.0 exam traps.'
+                  ? `Outstanding! You have mastered avoiding common ${COURSE_CONFIG.standardLabel} exam traps.`
                   : correctCount >= 9
                   ? 'Solid performance! Review the comparison cards quickly to hit 100%.'
                   : 'Good start! Study the character and grammar comparisons, then retry the quiz.'}
@@ -366,7 +367,7 @@ export function ConfusablesTrapsLab() {
               <span aria-hidden="true">·</span>
               <span>10 Visual & Phonetic Pairs</span>
               <span aria-hidden="true">·</span>
-              <span>10 HSK 3.0 Grammar Traps</span>
+              <span>10 {COURSE_CONFIG.standardLabel} Grammar Traps</span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
               Quick Differentiation & Exam Trap Guide
@@ -624,7 +625,10 @@ export function ConfusablesTrapsLab() {
       {/* ================================================================= */}
       <div className="hidden print-only confusables-print-sheet">
         <div className="vault-print-header">
-          <h2>HSK 3.0 Level 1 — Confusables & Exam Traps Cheat Sheet (Chapters 1–15)</h2>
+          <h2>
+            {COURSE_CONFIG.levelTitle} — Confusables &amp; Exam Traps Cheat Sheet (Chapters 1–
+            {COURSE_CONFIG.totalChapters})
+          </h2>
           <p>
             Pre-Exam Review Sheet · 10 Visual & Phonetic Confusables + 10 Grammar & Usage Traps
           </p>

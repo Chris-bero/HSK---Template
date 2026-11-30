@@ -20,8 +20,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { COURSE_CONFIG } from '../config/appConfig';
 import { useApp } from '../context/AppContext';
-import { DRILL_METADATA } from '../data/chaptersData';
+import { CHAPTERS_DATA, DRILL_METADATA } from '../data/chaptersData';
 import { getChapterTrueFalseItems } from '../data/trueFalseData';
 import { ChapterData, DrillType, QuizMode, SessionDrillKey } from '../types';
 import { speakChinese, stopChineseSpeech } from '../utils/speech';
@@ -593,7 +594,9 @@ export function ChapterHubView({
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#57534E] dark:text-[#A8A29E] hover:text-[#B91C1C] dark:hover:text-[#EF4444] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to All 15 Chapters</span>
+          <span>
+            Back to All {CHAPTERS_DATA.length} {COURSE_CONFIG.labels.chaptersNav}
+          </span>
         </button>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#1C1917]/10 dark:border-[#F5F2EB]/10 pb-6">

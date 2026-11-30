@@ -1662,6 +1662,21 @@
         .device-control-box > .btn {
           width: 100%;
         }
+        .device-chip-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .device-chip-row .btn {
+          width: 100%;
+          justify-content: center;
+        }
+        .row-actions {
+          flex-wrap: wrap;
+        }
+        .modal-header {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
         .toast-stack {
           left: 12px;
           right: 12px;
@@ -1953,7 +1968,7 @@
         <div class="sidebar-footer">
           <button type="button" id="openSheetsSettingsBtn" class="sidebar-util-btn">
             <span>Google Sheets Sync</span>
-            <span id="sidebarSyncBadge" class="tone-jade">Configured</span>
+            <span id="sidebarSyncBadge" class="tone-amber">Not Set</span>
           </button>
           <button type="button" id="themeToggleBtn" class="sidebar-util-btn">
             <span>Appearance</span>
@@ -1983,7 +1998,7 @@
             </button>
             <div class="topbar-breadcrumb">
               <span class="topbar-prefix">
-                <span>HSK 3.0 Level 1</span>
+                <span id="topbarLevelTitle">HSK 3.0 Level 1</span>
                 <span aria-hidden="true">/</span>
               </span>
               <strong id="topbarActiveTitle">Class Overview</strong>
@@ -2755,11 +2770,11 @@
               placeholder="https://script.google.com/macros/s/.../exec"
             />
             <p style="margin:8px 0 0;font-size:12px;color:var(--ink-muted)">
-              The default URL matches the student portal configuration (src/config/appConfig.ts). Update it to point to your new English Google Sheet deployment anytime.
+              Paste the deployed Google Apps Script Web App URL for this HSK level&rsquo;s Google Sheet. Leave blank to preview the dashboard in local demo mode.
             </p>
           </div>
           <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap">
-            <button type="button" id="resetDefaultUrlBtn" class="btn">Restore Default URL</button>
+            <button type="button" id="resetDefaultUrlBtn" class="btn">Clear / Reset URL</button>
             <button type="submit" class="btn btn-primary">Save &amp; Refresh Data</button>
           </div>
         </form>
@@ -2773,14 +2788,25 @@
       (function () {
         'use strict';
 
-        // Centralized Google Apps Script Web App URL — keep in sync with src/config/appConfig.ts.
-        // Update this constant (or override it via the "Google Sheets Sync" modal) when pointing to the new English Google Sheet.
-        var DEFAULT_GOOGLE_SCRIPT_URL =
-          'https://script.google.com/macros/s/AKfycbyvo-0qAPM2L3yxNLfE5CVGMzHjKZVNoxIlQWCvETvQYSW0xHM0T7AwUqvzkr3Gceo2/exec';
-        var STORAGE_URL_KEY = 'hsk1_en_teacher_sheets_url_v1';
-        var STORAGE_THEME_KEY = 'hsk1_en_teacher_theme_v1';
-        var LOCAL_REGISTERED_STUDENTS_KEY = 'hsk1_en_registered_students_v1';
-        var MAX_BOUND_DEVICES = 2;
+        // Centralized dashboard configuration — keep in sync with `COURSE_CONFIG` in src/config/appConfig.ts.
+        // Keep `defaultGoogleScriptUrl` blank in the master template so every new HSK level starts clean.
+        var DASHBOARD_CONFIG = {
+          levelTitle: 'HSK 3.0 Level 1',
+          portalTitle: 'HSK 3.0 Level 1 Practice',
+          storagePrefix: 'hsk1_en_',
+          studentCodePrefix: 'HSK-',
+          totalChapters: 15,
+          maxBoundDevices: 2,
+          defaultGoogleScriptUrl: ''
+        };
+        var STORAGE_PREFIX = String(DASHBOARD_CONFIG.storagePrefix || 'hsk_portal_').replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (STORAGE_PREFIX.charAt(STORAGE_PREFIX.length - 1) !== '_') STORAGE_PREFIX += '_';
+
+        var DEFAULT_GOOGLE_SCRIPT_URL = String(DASHBOARD_CONFIG.defaultGoogleScriptUrl || '').trim();
+        var STORAGE_URL_KEY = STORAGE_PREFIX + 'teacher_sheets_url_v1';
+        var STORAGE_THEME_KEY = STORAGE_PREFIX + 'teacher_theme_v1';
+        var LOCAL_REGISTERED_STUDENTS_KEY = STORAGE_PREFIX + 'registered_students_v1';
+        var MAX_BOUND_DEVICES = Number(DASHBOARD_CONFIG.maxBoundDevices) >= 1 ? Math.floor(Number(DASHBOARD_CONFIG.maxBoundDevices)) : 2;
 
         function parseBoundDeviceIds(raw) {
           var items = [];
@@ -3231,8 +3257,13 @@
         }
 
         function saveUrl(url) {
+          var clean = String(url || '').trim();
           try {
-            localStorage.setItem(STORAGE_URL_KEY, String(url || '').trim());
+            if (!clean) {
+              localStorage.removeItem(STORAGE_URL_KEY);
+            } else {
+              localStorage.setItem(STORAGE_URL_KEY, clean);
+            }
           } catch (e) {
             // ignore
           }
@@ -3565,7 +3596,13 @@
             chapterExamResults: parseChapterExamResults(row.chapterExamResults || row.hskMockResults),
             finalExamResults: parseFinalExamResults(row.finalExamResults || row.hskPatternStats),
             unlockedAccess: parseUnlockedAccess(row.unlockedAccess),
-            boundDeviceId: serializeBoundDeviceIds(parseBoundDeviceIds(row.boundDeviceId))
+            boundDeviceId: serializeBoundDeviceIds(
+              parseBoundDeviceIds(
+                Array.isArray(row.boundDevices) && row.boundDevices.length > 0
+                  ? row.boundDevices
+                  : row.boundDeviceId
+              )
+            )
           };
         }
 
@@ -4073,6 +4110,12 @@
           renderAllViews();
 
           var url = getSavedUrl();
+          if (!url) {
+            showToast('Permissions saved locally. Connect your Google Sheets URL in Settings to sync remotely.', 'warn');
+            closeAccessModal();
+            return;
+          }
+
           elSaveAccessBtn.disabled = true;
 
           fetch(url, {
@@ -4130,6 +4173,11 @@
           renderAllViews();
 
           var url = getSavedUrl();
+          if (!url) {
+            showToast('Device removed locally (' + remaining.length + ' / ' + MAX_BOUND_DEVICES + ' bound). Connect Google Sheets URL to sync remotely.', 'warn');
+            return;
+          }
+
           fetch(url, {
             method: 'POST',
             mode: 'no-cors',
@@ -4177,6 +4225,11 @@
           renderAllViews();
 
           var url = getSavedUrl();
+          if (!url) {
+            showToast('All bound devices cleared locally. Connect Google Sheets URL in Settings to sync remotely.', 'warn');
+            return;
+          }
+
           fetch(url, {
             method: 'POST',
             mode: 'no-cors',
@@ -5247,14 +5300,15 @@
 
         /* ===================== Register New Student ===================== */
         function generateUniqueStudentCode() {
+          var prefix = String(DASHBOARD_CONFIG.studentCodePrefix || 'HSK-').trim() || 'HSK-';
           var used = {};
           state.students.forEach(function (s) { used[s.studentCode.toUpperCase()] = true; });
           loadLocallyRegisteredStudents().forEach(function (s) { used[String(s.studentCode || '').toUpperCase()] = true; });
           for (var i = 0; i < 200; i++) {
-            var cand = 'HSK-' + String(Math.floor(1000 + Math.random() * 9000));
-            if (!used[cand]) return cand;
+            var cand = prefix + String(Math.floor(1000 + Math.random() * 9000));
+            if (!used[cand.toUpperCase()]) return cand;
           }
-          return 'HSK-' + String(Date.now()).slice(-4);
+          return prefix + String(Date.now()).slice(-4);
         }
 
         function handleRegisterStudent(e) {
@@ -5299,6 +5353,12 @@
           elNewStudentName.value = '';
 
           var url = getSavedUrl();
+          if (!url) {
+            elGeneratorStatus.textContent = 'Saved locally (Google Sheets URL not configured)';
+            showToast('Registered "' + name + '" locally (' + code + '). Add your Google Sheets URL in Settings to sync remotely.', 'warn');
+            return;
+          }
+
           elGenerateBtn.disabled = true;
           elGeneratorStatus.textContent = 'Saving to Google Sheets...';
 
@@ -5374,6 +5434,7 @@
         function fetchStudentData(silent) {
           var url = getSavedUrl();
           elSidebarSyncBadge.textContent = url ? 'Connected' : 'Not Set';
+          elSidebarSyncBadge.className = url ? 'tone-jade' : 'tone-amber';
           showError('');
 
           if (!url) {
@@ -5642,7 +5703,7 @@
         elCopyCredentialsBtn.addEventListener('click', function () {
           if (!state.lastGenerated) return;
           var text =
-            'HSK 3.0 Level 1 Practice — Login Credentials:\n' +
+            DASHBOARD_CONFIG.portalTitle + ' — Login Credentials:\n' +
             'Student Name: ' + state.lastGenerated.name + '\n' +
             'Access Code: ' + state.lastGenerated.code;
           copyText(text, function () {
@@ -5775,16 +5836,27 @@
         elResetDefaultUrlBtn.addEventListener('click', function () {
           elUrlInput.value = DEFAULT_GOOGLE_SCRIPT_URL;
           saveUrl(DEFAULT_GOOGLE_SCRIPT_URL);
-          showToast('Restored default Google Sheets URL.', 'ok');
+          showToast(
+            DEFAULT_GOOGLE_SCRIPT_URL
+              ? 'Restored default Google Sheets URL.'
+              : 'Cleared saved Google Sheets URL (Demo Preview Mode).',
+            'ok'
+          );
           fetchStudentData(false);
         });
         elUrlForm.addEventListener('submit', function (e) {
           e.preventDefault();
           var val = elUrlInput.value.trim();
-          saveUrl(val || DEFAULT_GOOGLE_SCRIPT_URL);
+          var nextUrl = val || DEFAULT_GOOGLE_SCRIPT_URL;
+          saveUrl(nextUrl);
           elSettingsBackdrop.classList.remove('open');
           document.body.classList.remove('modal-open');
-          showToast('Saved Google Sheets URL. Refreshing data...', 'ok');
+          showToast(
+            nextUrl
+              ? 'Saved Google Sheets URL. Refreshing data...'
+              : 'Cleared Google Sheets URL. Switched to Demo Preview Mode.',
+            'ok'
+          );
           fetchStudentData(false);
         });
 
@@ -5802,7 +5874,7 @@
         });
 
         // ==================== Student Broadcast Banner Control ====================
-        var BROADCAST_LOCAL_KEY = 'hsk1_en_teacher_broadcast_v1';
+        var BROADCAST_LOCAL_KEY = STORAGE_PREFIX + 'teacher_broadcast_v1';
         var elToggleBroadcastCardBtn = document.getElementById('toggleBroadcastCardBtn');
         var elBroadcastCardBody = document.getElementById('broadcastCardBody');
         var elBroadcastLiveStatus = document.getElementById('broadcastLiveStatus');
@@ -5990,6 +6062,20 @@
           elBroadcastCtaUrlInput.addEventListener('input', updateBroadcastPreviewUI);
           elBroadcastEnabledCheckbox.addEventListener('change', updateBroadcastPreviewUI);
           elPublishBroadcastBtn.addEventListener('click', handlePublishBroadcast);
+        }
+
+        // Apply centralized dashboard branding from DASHBOARD_CONFIG
+        document.title = 'Teacher Dashboard & Platform Management — ' + DASHBOARD_CONFIG.levelTitle;
+        var elTopbarLevelTitle = document.getElementById('topbarLevelTitle');
+        if (elTopbarLevelTitle) elTopbarLevelTitle.textContent = DASHBOARD_CONFIG.levelTitle;
+        var elOvLessonTableMeta = document.getElementById('ovLessonTableMeta');
+        if (elOvLessonTableMeta) {
+          elOvLessonTableMeta.textContent =
+            'Aggregated from Results, Exams, and student chapter records across all ' +
+            DASHBOARD_CONFIG.totalChapters +
+            ' ' +
+            DASHBOARD_CONFIG.levelTitle +
+            ' lessons';
         }
 
         // Initial Bootstrap
